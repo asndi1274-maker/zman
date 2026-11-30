@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>زمانزان | وەرگێڕانا جیهانی بۆ کوردی بادینی</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/effects.css" />
+</head>
+<body>
+  <div class="mouse-glow" id="mouseGlow"></div>
+  <canvas id="particleCanvas" class="bg-canvas"></canvas>
+  <div class="aurora-mesh" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+  </div>
+  <div class="grid-3d-floor" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Creator & Programmer Badge -->
+    <div class="creator-banner-wrap">
+      <div class="creator-pill tilt-card" id="creatorPill">
+        <span class="holo-sheen"></span>
+        <span class="code-badge-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+            <line x1="14" y1="4" x2="10" y2="20"></line>
+          </svg>
+        </span>
+        <span class="creator-text">هاتیە دروست کرن ژلایێ ئاراس سندی</span>
+        <span class="status-pulse-dot" title="چالاکە"></span>
+      </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="main-header">
+      <div class="brand-group">
+        <div class="brand-logo-box ae-float">
+          <div class="logo-ring"></div>
+          <svg viewBox="0 0 48 48" fill="none" class="brand-svg">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" />
+                <stop offset="50%" stop-color="#818CF8" />
+                <stop offset="100%" stop-color="#F59E0B" />
+              </linearGradient>
+            </defs>
+            <rect x="5" y="5" width="38" height="38" rx="12" stroke="url(#logoGrad)" stroke-width="2.5" />
+            <path d="M15 18H33M24 18V22M18 22C19.5 27.5 24.5 31 31 32M30 22C28 27 23 30.5 16 32" stroke="url(#logoGrad)" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="36" cy="12" r="3.5" fill="#F59E0B" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">
+            <span>زمانزان</span>
+            <span class="version-tag">v3.0</span>
+          </h1>
+          <p class="brand-subtitle">سیستەمێ وەرگێڕانا پێشکەفتی بۆ کوردی بادینی ب موشن گرافیک و ئێفێکتێن زیندی</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="api-status-btn" id="openApiModalBtn">
+          <span class="api-dot" id="apiStatusDot"></span>
+          <span id="apiStatusLabel">دۆخێ تاقیکرنەوێ (Demo)</span>
+          <span class="gear-spin" aria-hidden="true">⚙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="nav-tabs-container" aria-label="بەشێن ئەپلیکەیشنێ">
+      <div class="nav-tabs" id="navTabs">
+        <div class="tab-glider" id="tabGlider"></div>
+        <button type="button" class="nav-tab active" data-tab="text">
+          <span class="tab-icon">✍️</span>
+          <span>وەرگێڕانا دەقی</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="audio">
+          <span class="tab-icon">🎙️</span>
+          <span>وەرگێڕانا دەنگی</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="image">
+          <span class="tab-icon">🖼️</span>
+          <span>پشکنەر و وەرگێڕانا وێنەی</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="file">
+          <span class="tab-icon">📄</span>
+          <span>وەرگێڕانا فایلان</span>
+        </button>
+        <button type="button" class="nav-tab" data-tab="dictionary">
+          <span class="tab-icon">📖</span>
+          <span>فەرهەنگا بادینی</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Sections Container -->
+    <main class="sections-wrapper">
+      <!-- 1. Text Translation -->
+      <section class="panel-section active" id="tab-text">
+        <div class="lang-bar glass-card">
+          <div class="lang-select-group">
+            <label for="sourceLangSelect">زمانێ سەرەکی:</label>
+            <select id="sourceLangSelect" class="styled-select">
+              <option value="auto" selected>خۆکار (Auto Detect)</option>
+              <option value="English">English (ئینگلیزی)</option>
+              <option value="Arabic">العربية (عەرەبی)</option>
+              <option value="Kurdish Sorani">کوردی سۆرانی</option>
+              <option value="Turkish">Türkçe (تورکی)</option>
+              <option value="Persian">فارسی</option>
+              <option value="German">Deutsch (ئەلمانی)</option>
+              <option value="French">Français (فەرەنسی)</option>
+              <option value="Spanish">Español (ئیسپانی)</option>
+              <option value="Russian">Русский (رووسی)</option>
+            </select>
+          </div>
+
+          <button type="button" class="swap-anim-btn" id="swapTextBtn" title="گوهورینا دەقان">
+            <span>⇄</span>
+          </button>
+
+          <div class="target-badini-badge">
+            <span class="kurdish-sun" aria-hidden="true">☀</span>
+            <span>کوردی (بادینی)</span>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div class="glass-card editor-box tilt-card">
+            <div class="box-header">
+              <span class="box-title">دەقێ داخوازی</span>
+              <div class="mini-actions">
+                <button type="button" class="chip-btn" data-sample="hello">نموونە ١</button>
+                <button type="button" class="chip-btn" data-sample="tech">نموونە ٢</button>
+                <button type="button" class="chip-btn danger" id="clearTextBtn">پاککرن</button>
+              </div>
+            </div>
+            <textarea id="sourceTextInput" class="text-area" placeholder="دەقەکێ ل ڤێرە بنڤیسە یان پەیست بکە دا بۆ کوردی بادینی بهێتە وەرگێڕان..."></textarea>
+            <div class="box-footer">
+              <span class="counter-badge" id="charCounter">0 پیت | 0 پەیڤ</span>
+              <button type="button" class="primary-glow-btn" id="translateTextBtn">
+                <span class="btn-shine"></span>
+                <span>وەرگێڕان بۆ بادینی</span>
+                <span class="btn-spark">✦</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card editor-box tilt-card result-box">
+            <div class="box-header">
+              <span class="box-title">
+                <span class="kurdish-sun small">☀</span>
+                <span>وەرگێڕانا کوردی (بادینی)</span>
+              </span>
+              <div class="mini-actions">
+                <button type="button" class="chip-btn" id="speakBadiniBtn">🔊 خوێندن</button>
+                <button type="button" class="chip-btn accent" id="copyTextResultBtn">📋 کۆپی</button>
+              </div>
+            </div>
+            <div id="textResultOutput" class="result-area badini-font" data-placeholder="وەرگێڕانا کوردی (بادینی) دێ ل ڤێرە ب شێوەیەکێ جوان دیار بیت..."></div>
+            <div class="box-footer">
+              <span class="engine-badge" id="textEngineBadge">دۆخێ تاقیکرنەوێ (Demo)</span>
+              <span class="tone-pill">شێوازێ پاراڤ و رەوان</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Audio Translation -->
+      <section class="panel-section" id="tab-audio">
+        <div class="glass-card audio-studio tilt-card">
+          <div class="studio-top">
+            <div>
+              <h2 class="section-heading">ستۆدیۆیا وەرگێڕانا دەنگی</h2>
+              <p class="section-desc">ب مایکرۆفۆنی باخڤە یان فایلەکێ دەنگی (.mp3, .wav, .ogg, .m4a) بلند بکە دا بۆ کوردی (بادینی) بهێتە وەرگێڕان.</p>
+            </div>
+            <div class="target-badini-badge">
+              <span class="kurdish-sun">☀</span>
+              <span>کوردی (بادینی)</span>
+            </div>
+          </div>
+
+          <div class="visualizer-stage">
+            <canvas id="audioWaveCanvas" width="820" height="150"></canvas>
+            <div class="radial-rings" id="radialRings">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <div class="audio-controls-row">
+            <button type="button" class="record-btn" id="toggleRecordBtn">
+              <span class="rec-dot"></span>
+              <span id="recordBtnText">دەستپێکرنا تۆمارکرنێ</span>
+            </button>
+            <span class="rec-timer" id="recTimer">00:00</span>
+
+            <label class="upload-file-btn" for="audioFileInput">
+              <span>📁 هەلبژارتنا فایلێ دەنگی</span>
+              <input type="file" id="audioFileInput" accept="audio/*" hidden />
+            </label>
+            <span class="file-name-chip" id="audioFileName">هیچ فایلەک نەهاتیە هەلبژارتن</span>
+          </div>
+
+          <div class="split-grid mt-20">
+            <div class="sub-box">
+              <div class="sub-box-title">دەقێ دەنگی یێ هاتییە ناسین</div>
+              <div id="audioTranscriptBox" class="mini-result-box" data-placeholder="پشتی تۆمارکرن یان بلندکرنا دەنگی، دەق ل ڤێرە دیار دبیت..."></div>
+            </div>
+            <div class="sub-box">
+              <div class="sub-box-title">
+                <span>وەرگێڕان ب کوردی (بادینی)</span>
+                <button type="button" class="chip-btn accent" id="copyAudioResultBtn">📋 کۆپی</button>
+              </div>
+              <div id="audioBadiniResultBox" class="mini-result-box badini-font" data-placeholder="وەرگێڕانا بادینی ل ڤێرە دیار دبیت..."></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Image OCR & Translation -->
+      <section class="panel-section" id="tab-image">
+        <div class="split-grid">
+          <div class="glass-card tilt-card">
+            <h2 class="section-heading">پشکنەرێ وێنەیان ب لێزەر (OCR)</h2>
+            <p class="section-desc">وێنەیەکێ تژی نڤیسین بلند بکە یان ڕاکێشە دا ب لێزەرێ پشکنینێ بهێتە خواندن و بۆ کوردی (بادینی) وەرگێڕان.</p>
+
+            <label class="dropzone-box" id="imageDropzone" for="imageFileInput">
+              <input type="file" id="imageFileInput" accept="image/*" hidden />
+              <div class="laser-beam" id="imageLaserBeam"></div>
+              <img id="imagePreviewImg" class="image-preview" alt="پێشبینینا وێنەی" hidden />
+              <div class="dropzone-placeholder" id="imagePlaceholder">
+                <div class="drop-icon">🛰️</div>
+                <div class="drop-title">وێنەی ل ڤێرە دانە یان کلیک بکە بۆ هەلبژارتنێ</div>
+                <div class="drop-sub">PNG, JPG, WEBP — پشکنینا خێرا ب ئێفێکتا لێزەری</div>
+              </div>
+            </label>
+
+            <div class="box-footer mt-16">
+              <button type="button" class="chip-btn" id="sampleImageBtn">تاقیکرنا وێنەیێ نموونە</button>
+              <button type="button" class="primary-glow-btn" id="processImageBtn">
+                <span class="btn-shine"></span>
+                <span>پشکنین و وەرگێڕان بۆ بادینی</span>
+                <span class="btn-spark">✦</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card tilt-card result-box">
+            <div class="box-header">
+              <h2 class="section-heading no-margin">ئەنجامێ پشکنین و وەرگێڕانێ</h2>
+              <button type="button" class="chip-btn accent" id="copyImageResultBtn">📋 کۆپی</button>
+            </div>
+            <div class="sub-box mt-14">
+              <div class="sub-box-title">دەقێ دەرئێخستی ژ وێنەی</div>
+              <div id="ocrExtractedText" class="mini-result-box" data-placeholder="دەقێ ناڤ وێنەی دێ ل ڤێرە هێتە نیشاندان..."></div>
+            </div>
+            <div class="sub-box mt-14">
+              <div class="sub-box-title">وەرگێڕان ب کوردی (بادینی)</div>
+              <div id="imageBadiniResult" class="mini-result-box badini-font" data-placeholder="وەرگێڕانا کوردی (بادینی) دێ ل ڤێرە دیار بیت..."></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. File Translation -->
+      <section class="panel-section" id="tab-file">
+        <div class="glass-card tilt-card">
+          <div class="studio-top">
+            <div>
+              <h2 class="section-heading">وەرگێڕانا فایلان ب شێوەیێ بەش بەش (Chunks)</h2>
+              <p class="section-desc">فایلەکێ دەقی (.txt, .md, .csv, .json, .html) هەلبژێرە دا قۆناغ ب قۆناغ بۆ کوردی (بادینی) بهێتە وەرگێڕان.</p>
+            </div>
+            <div class="target-badini-badge">
+              <span class="kurdish-sun">☀</span>
+              <span>کوردی (بادینی)</span>
+            </div>
+          </div>
+
+          <div class="file-upload-bar mt-16">
+            <label class="upload-file-btn" for="docFileInput">
+              <span>📄 هەلبژارتنا فایلێ دەقی</span>
+              <input type="file" id="docFileInput" accept=".txt,.md,.csv,.json,.log,.html,.xml" hidden />
+            </label>
+            <span class="file-name-chip" id="docFileName">هیچ فایلەک نەهاتیە هەلبژارتن</span>
+            <button type="button" class="primary-glow-btn" id="translateFileBtn">
+              <span class="btn-shine"></span>
+              <span>دەستپێکرنا وەرگێڕانا فایلێ</span>
+              <span class="btn-spark">✦</span>
+            </button>
+          </div>
+
+          <div class="progress-wrap mt-18">
+            <div class="progress-meta">
+              <span id="fileProgressStage">قۆناغ: چاوەڕێی هەلبژارتنا فایلێ</span>
+              <span id="fileProgressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="fileProgressFill"></div>
+            </div>
+          </div>
+
+          <div class="sub-box mt-18">
+            <div class="sub-box-title">
+              <span>ناڤەرۆکا وەرگێڕایی ب کوردی (بادینی)</span>
+              <div class="mini-actions">
+                <button type="button" class="chip-btn" id="downloadFileResultBtn">⬇ داگرتنا فایلێ (.txt)</button>
+                <button type="button" class="chip-btn accent" id="copyFileResultBtn">📋 کۆپی</button>
+              </div>
+            </div>
+            <div id="fileBadiniResult" class="result-area badini-font" data-placeholder="دەقێ وەرگێڕایی یێ فایلێ ل ڤێرە دێ دیار بیت..."></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Badini Dictionary -->
+      <section class="panel-section" id="tab-dictionary">
+        <div class="glass-card tilt-card">
+          <h2 class="section-heading">فەرهەنگا پەیڤ و دەربڕینێن کوردی (بادینی)</h2>
+          <p class="section-desc">ل پەیڤەکێ بگەڕێ ب ئینگلیزی، عەرەبی، سۆرانی، یان بادینی دا ڕامان و نموونا وێ ب کوردی (بادینی) ببینی.</p>
+
+          <div class="dict-search-row mt-16">
+            <input type="text" id="dictSearchInput" class="dict-input" placeholder="بۆ نموونە: زانست، سەرکەفتن، hello، هەڤال، بەختەوەری..." />
+            <button type="button" class="primary-glow-btn" id="dictSearchBtn">
+              <span class="btn-shine"></span>
+              <span>لێگەڕین</span>
+              <span class="btn-spark">✦</span>
+            </button>
+          </div>
+
+          <div class="dict-quick-chips mt-14" id="dictQuickChips">
+            <button type="button" class="chip-btn" data-word="زانست">زانست</button>
+            <button type="button" class="chip-btn" data-word="سەرکەفتن">سەرکەفتن</button>
+            <button type="button" class="chip-btn" data-word="مێهڤانداری">مێهڤانداری</button>
+            <button type="button" class="chip-btn" data-word="بەختەوەری">بەختەوەری</button>
+            <button type="button" class="chip-btn" data-word="پروگرامسازی">پروگرامسازی</button>
+          </div>
+
+          <div id="dictResultsGrid" class="dict-grid mt-20"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+      <div>
+        <strong>زمانزان</strong> — سیستەمێ وەرگێڕانا جیهانی بۆ <strong>کوردی (بادینی)</strong>
+      </div>
+      <div class="footer-credit">هاتیە دروست کرن ژلایێ ئاراس سندی • 2026</div>
+    </footer>
+  </div>
+
+  <!-- API Settings Modal -->
+  <div class="modal-backdrop" id="apiModalBackdrop" aria-hidden="true">
+    <div class="modal-card glass-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">ڕێکخستنا API بۆ وەرگێڕانا ڕاستەوخۆ</h3>
+          <p class="modal-subtitle">کلیلێ APIـێ خۆ ل ڤێرە دابنێ دا هەمی بەشێن وەرگێڕانێ ب شێوەیەکێ زیندی کار بکەن.</p>
+        </div>
+        <button type="button" class="close-modal-btn" id="closeApiModalBtn">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-field">
+          <label for="apiProviderSelect">جۆرێ خزمەتگوزارییا API:</label>
+          <select id="apiProviderSelect" class="styled-select">
+            <option value="gemini">Google Gemini API</option>
+            <option value="openai">OpenAI / Compatible Endpoint</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="apiKeyInput">کلیلێ API (API Key):</label>
+          <div class="password-row">
+            <input type="password" id="apiKeyInput" class="styled-input" placeholder="AIza... یان sk-..." autocomplete="off" />
+            <button type="button" class="chip-btn" id="toggleKeyVisibilityBtn">👁</button>
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-field">
+            <label for="apiModelInput">ناڤێ مۆدێلێ (Model):</label>
+            <input type="text" id="apiModelInput" class="styled-input" value="gemini-2.5-flash" />
+          </div>
+          <div class="form-field">
+            <label for="apiEndpointInput">بەستەرێ Endpoint (بۆ Custom):</label>
+            <input type="text" id="apiEndpointInput" class="styled-input" value="https://api.openai.com/v1/chat/completions" />
+          </div>
+        </div>
+
+        <div class="security-note">
+          <strong>تێبینیا ئاسایشێ (GitHub Pages):</strong> کلیلێ API تنێ د ناڤ براوزەرێ تە یێ هەنووکەیی دا (`localStorage`) دهێتە پاراستن و بۆ هیچ سێرڤەرەکێ دی ناچیت. ئەگەر لینکێ GitHub Pages بۆ خەلکی دەنێری، داخوازی لێ بکە هەر کەسەک کلیلێ خۆ د ناڤ ڤێ پانێلێ دا دابنێت.
+        </div>
+
+        <div class="modal-feedback" id="apiTestFeedback"></div>
+      </div>
+
+      <div class="modal-footer">
+        <div class="mini-actions">
+          <button type="button" class="chip-btn" id="testApiConnectionBtn">🔌 تاقیکرنا پەیوەندیێ</button>
+          <button type="button" class="chip-btn danger" id="clearApiConfigBtn">🗑 ژێبرنا کلیلێ</button>
+        </div>
+        <button type="button" class="primary-glow-btn" id="saveApiConfigBtn">
+          <span class="btn-shine"></span>
+          <span>پاشەکەفتکرنا ڕێکخستنان</span>
+          <span class="btn-spark">✦</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toastStack"></div>
+
+  <script src="js/dictionary-data.js"></script>
+  <script src="js/api-service.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
